@@ -6,15 +6,19 @@ module Hacsler
     class PipAudit < Tool
       BINARY = 'pip-audit'
       HINT = 'pipx install pip-audit'
+      BUCKET = 'vulns'
 
       private
 
       def arguments(target) = ['-r', target, '--no-deps', '--disable-pip', '-f', 'json', '--progress-spinner', 'off']
 
-      def count(json)
-        vulns = json.fetch('dependencies', []).sum { |dep| dep.fetch('vulns', []).size }
-        { 'vulns' => vulns }
+      def findings(json, _target)
+        json.fetch('dependencies', []).flat_map do |dep|
+          dep.fetch('vulns', []).map { |vuln| finding("#{dep['name']}==#{dep['version']}", vuln['id'], 'n/a') }
+        end
       end
+
+      def bucket(_finding) = BUCKET
     end
   end
 end

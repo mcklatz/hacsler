@@ -17,7 +17,8 @@ module Hacsler
       def call(target)
         return absent(target) unless @which.exist?(name)
 
-        Result.from_counts(name, target, count(JSON.parse(run(target))))
+        found = findings(JSON.parse(run(target)), target)
+        Result.from_counts(name, target, tally(found.map { |item| bucket(item) }), found)
       rescue StandardError => e
         Result.error(name, target, e.message.lines.first.to_s.strip)
       end
@@ -34,9 +35,13 @@ module Hacsler
         result.out
       end
 
-      def tally(levels)
-        levels.map { |level| level.to_s.downcase }.tally.sort.to_h
+      def finding(subject, rule, severity, location = nil)
+        Finding.new(tool: name, subject: subject, rule: rule, severity: severity.to_s.downcase, location: location)
       end
+
+      def bucket(finding) = finding.severity
+
+      def tally(levels) = levels.tally.sort.to_h
     end
   end
 end

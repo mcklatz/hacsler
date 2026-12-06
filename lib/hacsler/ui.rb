@@ -33,10 +33,12 @@ module Hacsler
       TTY::ProgressBar.new(BAR_FORMAT, total: total, width: 30, complete: '█', incomplete: '░', output: @output)
     end
 
+    # Yields a callable: `step.call('text')` changes the label while the spinner runs.
     def spinner(text)
-      spinner = TTY::Spinner.new("[:spinner] #{text}", format: :dots, output: @output)
+      spinner = TTY::Spinner.new('[:spinner] :title', format: :dots, output: @output)
+      spinner.update(title: text)
       spinner.auto_spin
-      yield
+      yield ->(label) { spinner.update(title: label) }
     ensure
       spinner&.success(@pastel.green('done'))
     end

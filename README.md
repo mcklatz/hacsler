@@ -74,6 +74,13 @@ Then `docker compose restart homeassistant`.
 `audit` runs [bandit](https://bandit.readthedocs.io), [pip-audit](https://pypi.org/project/pip-audit/)
 and [trivy](https://trivy.dev) if they're installed and skips the ones that aren't.
 
+`audit` options:
+
+- `--only bandit,pip-audit` runs just those tools; `--skip trivy` leaves some out (the two are mutually exclusive).
+- `--details` adds a table of every finding: tool, integration, rule, severity, `file:line`.
+  For pip-audit and trivy the "integration" column holds the package or image.
+- The spinner shows which check is running right now.
+
 Set `GITHUB_TOKEN` if you hit the GitHub API limit (60 requests/hour without one).
 
 ## packages.yml

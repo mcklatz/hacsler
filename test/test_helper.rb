@@ -58,15 +58,27 @@ end
 class FakeUi
   NullBar = Struct.new(:n) { def advance(*) = nil }
 
-  attr_reader :tables
+  attr_reader :tables, :steps, :infos
 
-  def initialize = @tables = []
+  def initialize
+    @tables = []
+    @steps = []
+    @infos = []
+  end
+
   def title(*) = nil
   def success(*) = nil
   def failure(*) = nil
+  def info(text) = infos << text
   def badge(status, text = status.to_s) = text
   def progress(_total) = NullBar.new
-  def spinner(_text) = yield
+
+  # Records every label passed to the step callback.
+  def spinner(text)
+    steps << text
+    yield ->(label) { steps << label }
+  end
+
   def table(header, rows) = tables << [header, rows]
   def last_rows = tables.last.last
 end

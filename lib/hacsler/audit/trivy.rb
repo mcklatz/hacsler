@@ -13,9 +13,14 @@ module Hacsler
         ['image', '--quiet', '--scanners', 'vuln', '--severity', 'HIGH,CRITICAL', '--format', 'json', image]
       end
 
-      def count(json)
-        vulns = Array(json['Results']).flat_map { |result| Array(result['Vulnerabilities']) }
-        tally(vulns.map { |vuln| vuln['Severity'] })
+      def findings(json, image)
+        Array(json['Results']).flat_map do |result|
+          Array(result['Vulnerabilities']).map { |vuln| vulnerability(image, vuln) }
+        end
+      end
+
+      def vulnerability(image, vuln)
+        finding(image, vuln['VulnerabilityID'], vuln['Severity'], "#{vuln['PkgName']} #{vuln['InstalledVersion']}".strip)
       end
     end
   end

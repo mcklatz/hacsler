@@ -24,10 +24,15 @@ module Hacsler
     option :compose, aliases: '-c',
                      desc: 'Compose file (default: $HACSLER_COMPOSE, settings file, or compose.yaml / compose.yml / ' \
                            'docker-compose.yaml / docker-compose.yml next to the config dir)'
+    option :only, type: :array, desc: "Run only these tools (#{Commands::Audit::TOOLS.join(', ')})"
+    option :skip, type: :array, desc: 'Skip these tools'
+    option :details, type: :boolean, desc: 'Also print every finding: tool, integration, rule, severity, location'
     def audit(config_dir = nil)
       dir = resolve_config_dir(config_dir)
       sources = Audit::Sources.new(config_dir: dir, compose_file: settings.compose(options[:compose], dir))
-      exit Commands::Audit.new(sources: sources, ui: Ui.new).call
+      exit Commands::Audit.new(sources: sources, ui: Ui.new, **audit_options).call
+    rescue Error => e
+      raise Thor::Error, e.message
     end
 
     desc 'init CONFIG_DIR', 'Remember the Home Assistant config dir in the settings file'
@@ -58,6 +63,10 @@ module Hacsler
     def catalog = Catalog.new(settings.packages(options[:packages]))
 
     def settings = @settings ||= Settings.new
+
+    def audit_options
+      { only: options.fetch(:only, []), skip: options.fetch(:skip, []), details: options[:details] }
+    end
 
     def resolve_config_dir(argument)
       settings.config_dir(argument)
