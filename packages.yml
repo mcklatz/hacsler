@@ -1,0 +1,23 @@
+# What to install. Edit this file, no code changes needed.
+# integrations: GitHub repo -> folder in custom_components/
+# cards:        GitHub repo -> .js file name in www/community/
+# themes:       repos with a themes/ folder -> themes/<repo>/
+
+integrations:
+  amitfin/oref_alert: oref_alert                 # Pikud HaOref (Home Front Command) alerts
+  Tasshack/dreame-vacuum: dreame_vacuum          # Dreame vacuums
+  XiaoMi/ha_xiaomi_home: xiaomi_home             # official Xiaomi Home
+  nielsfaber/scheduler-component: scheduler      # schedules (backend)
+  basnijholt/adaptive-lighting: adaptive_lighting
+
+cards:
+  piitaya/lovelace-mushroom: mushroom.js
+  kalkih/mini-graph-card: mini-graph-card-bundle.js
+  thomasloven/lovelace-card-mod: card-mod.js
+  Clooos/Bubble-Card: bubble-card.js
+  thomasloven/lovelace-auto-entities: auto-entities.js
+  PiotrMachowski/lovelace-xiaomi-vacuum-map-card: xiaomi-vacuum-map-card.js
+  nielsfaber/scheduler-card: scheduler-card.js
+
+themes:
+  - piitaya/lovelace-mushroom-themes
