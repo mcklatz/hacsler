@@ -44,7 +44,7 @@ bundle config set --local path vendor/bundle
 bundle config set --local without development
 bundle install
 ```
-
+ 
 Needs Ruby 3.2+. Don't use `sudo` for `bundle install`.
 
 ## Use
@@ -56,6 +56,18 @@ bundle exec exe/hacsler audit ../config       # security checks
 ```
 
 Then `docker compose restart homeassistant`.
+
+`CONFIG_DIR` is optional. It is resolved in this order (the first dir containing `configuration.yaml` wins):
+
+1. the command argument
+2. `$HACSLER_CONFIG`
+3. `config_dir` in `~/.config/hacsler/config.yml` (`$XDG_CONFIG_HOME` is honored); `hacsler init CONFIG_DIR` writes it
+4. `./config`
+
+`audit` looks for the compose file next to the config dir, trying `compose.yaml`, `compose.yml`,
+`docker-compose.yaml`, `docker-compose.yml` in that order. Override with `-c/--compose`,
+`$HACSLER_COMPOSE` or `compose` in the settings file (priority in that order).
+`packages` in the settings file overrides the bundled `packages.yml` (`-p/--packages` wins over it).
 
 `install` skips anything that's already current; pass `--force` to reinstall.
 `outdated` exits with 1 when there are updates, so it works well in a weekly cron job.
