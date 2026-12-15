@@ -45,6 +45,21 @@ class InstallTest < Minitest::Test
     assert_equal %w[installed error installed], statuses.map(&:last)
   end
 
+  def test_long_error_is_cut_to_one_short_line
+    github = FakeGithub.new(broken: ['a/card'])
+    def github.latest_release(repo)
+      raise Hacsler::Error, "#{'x' * 300}\nsecond line" if repo == 'a/card'
+
+      super
+    end
+    run_install(github)
+
+    note = @ui.last_rows[1].last
+
+    assert_equal 100, note.length
+    refute_includes note, "\n"
+  end
+
   private
 
   def run_install(github, force: false)

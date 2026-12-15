@@ -6,6 +6,7 @@ module Hacsler
     class Install
       LABELS = { installed: 'installed', skipped: 'up to date', failed: 'error' }.freeze
       HEADER = ['Package', 'Kind', 'Status', 'Version / error'].freeze
+      MAX_MESSAGE = 100
 
       def initialize(config_dir:, packages:, github:, ui:, force: false)
         @config_dir = config_dir
@@ -42,7 +43,7 @@ module Hacsler
         @lock.record(package, release.tag)
         [:installed, release.tag]
       rescue StandardError => e
-        [:failed, e.message]
+        [:failed, short_message(e)]
       end
 
       def up_to_date?(installer, package, release)
@@ -65,6 +66,12 @@ module Hacsler
       def finish_ok
         @ui.success('Done. Restart HA: docker compose restart homeassistant')
         0
+      end
+
+      # One line, so a long API error does not squeeze the table columns.
+      def short_message(error)
+        line = error.message.lines.first.to_s.strip
+        line.length > MAX_MESSAGE ? "#{line[0, MAX_MESSAGE - 1]}…" : line
       end
     end
   end
