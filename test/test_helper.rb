@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require 'fileutils'
 require 'json'
 require 'minitest/autorun'
 require 'minitar'
 require 'stringio'
 require 'tmpdir'
 require 'yaml'
+require 'zip'
 require 'zlib'
 require_relative '../lib/hacsler'
 
@@ -29,6 +29,18 @@ module TarballFactory
   def self.sample
     build('custom_components/foo/manifest.json' => '{"requirements": ["requests==2.0.0", "loose>=1"]}',
           'dist/card.js' => 'js', 'themes/dark.yaml' => 'dark: {}')
+  end
+end
+
+# Builds a .zip in memory: { 'path/in/zip' => 'content' }.
+module ZipFactory
+  def self.build(files)
+    Zip::OutputStream.write_buffer(StringIO.new) do |zip|
+      files.each do |path, data|
+        zip.put_next_entry(path)
+        zip.write(data)
+      end
+    end.string
   end
 end
 
@@ -58,27 +70,15 @@ end
 class FakeUi
   NullBar = Struct.new(:n) { def advance(*) = nil }
 
-  attr_reader :tables, :steps, :infos
+  attr_reader :tables
 
-  def initialize
-    @tables = []
-    @steps = []
-    @infos = []
-  end
-
+  def initialize = @tables = []
   def title(*) = nil
   def success(*) = nil
   def failure(*) = nil
-  def info(text) = infos << text
   def badge(status, text = status.to_s) = text
   def progress(_total) = NullBar.new
-
-  # Records every label passed to the step callback.
-  def spinner(text)
-    steps << text
-    yield ->(label) { steps << label }
-  end
-
+  def spinner(_text) = yield
   def table(header, rows) = tables << [header, rows]
   def last_rows = tables.last.last
 end

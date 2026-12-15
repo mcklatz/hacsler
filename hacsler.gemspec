@@ -22,6 +22,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'minitar', '~> 1.0'
   spec.add_dependency 'octokit', '~> 10.0'
   spec.add_dependency 'pastel', '~> 0.8'
+  spec.add_dependency 'rubyzip', '~> 3.0'
   spec.add_dependency 'thor', '~> 1.3'
   spec.add_dependency 'tty-command', '~> 0.10'
   spec.add_dependency 'tty-progressbar', '~> 0.18'

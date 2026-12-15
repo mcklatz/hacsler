@@ -22,7 +22,31 @@ class IntegrationTest < Minitest::Test
     assert_equal '0.0.0', installed_version('{"domain": "foo", "version": "0.0.0"}', 'HEAD')
   end
 
+  def test_zip_asset_with_files_at_its_root
+    install_zip('manifest.json' => '{"domain": "foo", "version": "1.29.0"}', 'frontend/app.js' => 'js')
+
+    assert_equal 'js', File.read(File.join(@dir, 'custom_components/foo/frontend/app.js'))
+  end
+
+  def test_zip_asset_with_custom_components_folder
+    install_zip('custom_components/foo/manifest.json' => '{"domain": "foo"}', 'README.md' => 'readme')
+
+    assert_path_exists File.join(@dir, 'custom_components/foo/manifest.json')
+    refute_path_exists File.join(@dir, 'custom_components/foo/README.md')
+  end
+
+  def test_zip_asset_without_manifest_fails
+    assert_raises(Hacsler::Error) { install_zip('readme.txt' => 'no integration here') }
+  end
+
   private
+
+  def install_zip(files)
+    github = SingleTarballGithub.new(ZipFactory.build(files))
+    release = Hacsler::Release.new(tag: 'v1.29.0', assets: { 'foo.zip' => 'https://example.test/foo.zip' },
+                                   tarball_url: 'https://example.test/t')
+    Hacsler::Installers::Integration.new(config_dir: @dir, github: github).install(Fixtures::PACKAGES.first, release)
+  end
 
   def installed_version(manifest, tag)
     github = SingleTarballGithub.new(TarballFactory.build('custom_components/foo/manifest.json' => manifest))
@@ -32,7 +56,7 @@ class IntegrationTest < Minitest::Test
     JSON.parse(File.read(File.join(@dir, 'custom_components/foo/manifest.json')))['version']
   end
 
-  # Serves one prepared tarball.
+  # Serves one prepared archive (tarball or zip).
   SingleTarballGithub = Struct.new(:bytes) do
     def download(_url) = bytes
   end
