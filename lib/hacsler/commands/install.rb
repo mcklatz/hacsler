@@ -39,15 +39,15 @@ module Hacsler
         release = @github.latest_release(package.repo)
         return [:skipped, release.tag] if up_to_date?(installer, package, release)
 
-        installer.install(package, release)
-        @lock.record(package, release.tag)
+        files = installer.install_with(package, release, @lock.files(package))
+        @lock.record(package, release.tag, files)
         [:installed, release.tag]
       rescue StandardError => e
         [:failed, short_message(e)]
       end
 
       def up_to_date?(installer, package, release)
-        !@force && @lock.version(package) == release.tag && installer.installed?(package)
+        !@force && @lock.version(package) == release.tag && installer.installed?(package, @lock.files(package))
       end
 
       def report

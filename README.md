@@ -150,6 +150,9 @@ themes:                  # repos with a themes/ folder
 ```
 
 If a release has no attached `.js`, the card is looked up in the sources (`dist/`, `build/` or the root).
+Split cards (an entry file that imports other `.js` files by `./`, `../` or `/local/community/` paths, e.g.
+ha-sankey-chart 6.5+) get every imported file next to the entry. The list goes to `.hacsler.lock.yml` (`files:`);
+on update, files the previous version listed and the new one no longer imports are removed. Other files are never touched.
 If a repository has no releases, its default branch is used (version `HEAD`).
 
 Remember to register the cards in `configuration.yaml`:

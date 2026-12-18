@@ -8,8 +8,15 @@ module Hacsler
         @github = github
       end
 
-      def installed?(package)
+      # files: what the lock recorded at install time (only cards record files).
+      def installed?(package, _files = nil)
         File.exist?(path(package))
+      end
+
+      # Installs; returns the files to record in the lock, or nil. previous: what the lock recorded before.
+      def install_with(package, release, _previous = nil)
+        install(package, release)
+        nil
       end
 
       private

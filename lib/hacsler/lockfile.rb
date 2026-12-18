@@ -16,9 +16,16 @@ module Hacsler
       @entries.dig(package.repo, 'version')
     end
 
-    def record(package, version)
-      @entries[package.repo] = { 'kind' => package.kind.to_s, 'name' => package.name,
-                                 'version' => version, 'installed_at' => Time.now.utc.iso8601 }
+    # Files of a split card (entry + chunks, relative to www/community), nil for other packages.
+    def files(package)
+      @entries.dig(package.repo, 'files')
+    end
+
+    def record(package, version, files = nil)
+      entry = { 'kind' => package.kind.to_s, 'name' => package.name,
+                'version' => version, 'installed_at' => Time.now.utc.iso8601 }
+      entry['files'] = files if files
+      @entries[package.repo] = entry
     end
 
     def save
